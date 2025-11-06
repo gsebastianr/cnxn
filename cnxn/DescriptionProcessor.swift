@@ -8,32 +8,43 @@
 import Foundation
 
 class DescriptionProcessor {
-    /// Processes a raw description into a streamlined format
-    /// Future: This will integrate with Apple Foundation Models for more sophisticated processing
-    func processDescription(_ rawText: String) -> String {
-        // Basic text normalization for now
-        var processed = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+    private let intelligenceProcessor = AppleIntelligenceProcessor()
 
-        // Remove extra whitespace
+    /// Processes a raw description using Apple Intelligence for normalization
+    /// - Parameter rawText: The user's original description
+    /// - Returns: A NormalizedDescription containing original, normalized text, and extracted entities
+    func processDescription(_ rawText: String) async -> NormalizedDescription {
+        print("🔄 DescriptionProcessor: Processing text...")
+
+        // Use Apple Intelligence for normalization
+        let result = await intelligenceProcessor.normalize(rawText)
+
+        print("🔄 DescriptionProcessor: Normalized '\(rawText.prefix(30))...' -> '\(result.normalized.prefix(30))...'")
+
+        return result
+    }
+
+    /// Legacy synchronous method for basic text cleanup
+    /// Use processDescription(_:) async version for AI-powered normalization
+    func basicCleanup(_ rawText: String) -> String {
+        var processed = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
         processed = processed.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
 
-        // Capitalize first letter
         if let first = processed.first {
             processed = first.uppercased() + processed.dropFirst()
         }
-
-        // TODO: Integrate Apple Foundation Models here for:
-        // - Semantic understanding of the description
-        // - Generate embeddings for similarity matching
-        // - Extract key details (context, setting, interaction type)
 
         return processed
     }
 
     /// Future: Generate embeddings for backend similarity matching
+    /// This will be implemented when integrating with AWS backend
     func generateEmbedding(_ text: String) -> [Float] {
-        // Placeholder for embedding generation
-        // Will use Foundation Models to create vector representation
+        // TODO: Implement embedding generation
+        // Options:
+        // 1. Use Apple's NLEmbedding (word-level embeddings)
+        // 2. Send normalized text to AWS for server-side embedding
+        // 3. Use Core ML model for on-device sentence embeddings
         return []
     }
 }

@@ -54,33 +54,56 @@ class ContentViewModel: ObservableObject {
     }
 
     func submitDescription() {
-        guard !userDescription.isEmpty else { return }
-        guard let location = locationManager.location else { return }
-
-        isProcessing = true
-
-        // Process the description
-        let processed = descriptionProcessor.processDescription(userDescription)
-
-        // Create the placetime capture
-        let capture = PlacetimeCapture(
-            location: location.coordinate,
-            timestamp: Date(),
-            rawDescription: userDescription,
-            processedDescription: processed
-        )
-
-        // Simulate brief processing delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            self.capturedPlacetime = capture
-            self.isProcessing = false
-            self.showingResult = true
+        guard !userDescription.isEmpty else {
+            print("🔵 Submit failed: empty description")
+            return
+        }
+        guard let location = locationManager.location else {
+            print("🔵 Submit failed: no location")
+            return
         }
 
-        // TODO: Send to AWS backend for matching
-        // - Upload placetime + processed description + embedding
-        // - Initiate similarity search
-        // - Wait for potential matches
+        print("🔵 Submitting description for processing...")
+        isProcessing = true
+
+        Task {
+            do {
+                // Process the description with Apple Intelligence
+                print("🔵 Starting AI normalization...")
+                let normalized = await descriptionProcessor.processDescription(userDescription)
+
+                // Create the placetime capture with normalized data
+                let capture = PlacetimeCapture(
+                    location: location.coordinate,
+                    timestamp: Date(),
+                    rawDescription: userDescription,
+                    processedDescription: descriptionProcessor.basicCleanup(userDescription),
+                    normalizedDescription: normalized.normalized,
+                    extractedEntities: normalized.entities
+                )
+
+                print("🔵 Capture created with normalized description")
+
+                // Update UI on main thread
+                await MainActor.run {
+                    self.capturedPlacetime = capture
+                    self.isProcessing = false
+                    self.showingResult = true
+                    print("🔵 ✅ Processing complete, UI updated")
+                }
+
+                // TODO: Send to AWS backend for matching
+                // - Upload placetime + normalized description + embedding
+                // - Initiate similarity search (using normalized text)
+                // - Wait for potential matches
+
+            } catch {
+                print("🔵 ❌ Error processing description: \(error)")
+                await MainActor.run {
+                    self.isProcessing = false
+                }
+            }
+        }
     }
 
     func reset() {

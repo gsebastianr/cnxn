@@ -115,25 +115,20 @@ struct ContentView: View {
 
                     // Results Display
                     if viewModel.showingResult, let capture = viewModel.capturedPlacetime {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Label("Captured Data", systemImage: "checkmark.circle.fill")
+                        VStack(alignment: .leading, spacing: 16) {
+                            Label("Encounter Captured", systemImage: "checkmark.circle.fill")
                                 .font(.headline)
                                 .foregroundStyle(.green)
 
-                            VStack(alignment: .leading, spacing: 8) {
-                                Group {
-                                    Text("Location:")
+                            VStack(alignment: .leading, spacing: 12) {
+                                // Location & Time
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Placetime")
+                                        .font(.subheadline)
                                         .fontWeight(.semibold)
-                                    Text(capture.formattedLocation)
+                                    Text("\(capture.formattedLocation)")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
-                                }
-
-                                Divider()
-
-                                Group {
-                                    Text("Time:")
-                                        .fontWeight(.semibold)
                                     Text(capture.formattedTimestamp)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -141,8 +136,10 @@ struct ContentView: View {
 
                                 Divider()
 
-                                Group {
-                                    Text("Raw Description:")
+                                // Original Description
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Your Description")
+                                        .font(.subheadline)
                                         .fontWeight(.semibold)
                                     Text(capture.rawDescription)
                                         .font(.caption)
@@ -151,12 +148,36 @@ struct ContentView: View {
 
                                 Divider()
 
-                                Group {
-                                    Text("Processed Description:")
-                                        .fontWeight(.semibold)
-                                    Text(capture.processedDescription ?? "N/A")
+                                // Normalized Description (AI-processed)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text("Normalized for Matching")
+                                            .font(.subheadline)
+                                            .fontWeight(.semibold)
+                                        Image(systemName: "sparkles")
+                                            .font(.caption)
+                                            .foregroundStyle(.purple)
+                                    }
+                                    Text(capture.normalizedDescription ?? "Processing...")
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.purple)
+                                        .padding(8)
+                                        .background(Color.purple.opacity(0.1))
+                                        .cornerRadius(8)
+                                }
+
+                                // Extracted Entities
+                                if let entities = capture.formattedEntities {
+                                    Divider()
+
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Key Elements Extracted")
+                                            .font(.subheadline)
+                                            .fontWeight(.semibold)
+                                        Text(entities)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
 
